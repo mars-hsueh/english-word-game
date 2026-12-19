@@ -324,6 +324,7 @@ function confetti(){if(reduced)return;const colors=["#ff4d1c","#ffb03a","#ffd23f
   vx:(Math.random()-0.5)*2,vy:2+Math.random()*3,life:1.6,size:3+Math.random()*6,color:colors[i%colors.length],grav:0.03});}
 
 function frame(now){
+ requestAnimationFrame(frame);
  ctx.clearRect(0,0,canvas.width,canvas.height);
  particles=particles.filter(p=>p.life>0);
  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.grav!==undefined?p.grav:0.16;p.life-=0.016;
