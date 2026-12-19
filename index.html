@@ -32,7 +32,9 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 #edgepulse.go{animation:edgepulse .55s ease-out}
 @keyframes edgepulse{0%{opacity:1}100%{opacity:0}}
 #fx{position:absolute;inset:0;pointer-events:none}
-#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) 14px 0;z-index:6;pointer-events:none}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;gap:7px;padding:calc(8px + env(safe-area-inset-top)) 14px 0;z-index:6;pointer-events:none}
+.hudrow{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
+#levelName{font-size:16px;white-space:nowrap}
 #hud .box{font-weight:900;font-size:14px;line-height:1.35}
 #hearts{font-size:19px;letter-spacing:2px}
 #hearts .lost{opacity:.22;filter:grayscale(1)}
@@ -45,8 +47,10 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 @keyframes pop{50%{transform:scale(1.35);color:#ff4d1c}}
 #score{font-family:Anton,"Arial Black",sans-serif;font-size:19px;letter-spacing:2px}
 #diffLabel{font-size:12px;color:#6b5f4c;font-weight:700}
-#speakBtns{position:absolute;top:calc(64px + env(safe-area-inset-top));right:12px;z-index:7;display:none;gap:8px}
-#speakBtns button{border:2px solid #141210;background:#fffdf6;border-radius:999px;padding:7px 13px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #141210}
+#speakBtns{display:none;gap:7px;align-items:center;width:100%;pointer-events:auto}
+#speakBtns .spacer{flex:1}
+#speakBtns button{border:2px solid #141210;background:#fffdf6;border-radius:999px;padding:6px 9px;font:inherit;font-weight:900;font-size:12.5px;cursor:pointer;box-shadow:0 3px 0 #141210;white-space:nowrap}
+#backBtn{background:#ff4d1c!important;color:#fff;font-size:13px!important;padding:6px 12px!important}
 #speakBtns button:active{transform:translateY(2px);box-shadow:0 1px 0 #141210}
 .wordwrap{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:4;width:96%;pointer-events:none;will-change:top,transform}
 #nextWord{opacity:.28;z-index:3}
@@ -81,6 +85,9 @@ h1.title{font-family:Anton,"Arial Black",sans-serif;font-size:clamp(38px,10vw,74
 #home .levelrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(580px,100%)}
 #home .levelbtn{text-align:center;padding:7px 4px;font-size:15px}
 #home .levelbtn small{font-size:10px;letter-spacing:.06em}
+#home #highRow{grid-template-columns:repeat(2,1fr)}
+#home #highRow .levelbtn{padding:13px 6px;font-size:19px}
+#home #highRow .levelbtn small{font-size:12px}
 body.home #keyboard{height:20dvh;min-height:130px}
 .homefoot{margin-top:9px;font-size:13px;font-weight:700;color:#6b5f4c}
 .bigword{font-family:Anton,"Arial Black",sans-serif;font-size:clamp(44px,13vw,96px);line-height:1;text-shadow:5px 5px 0 rgba(255,77,28,.85);animation:bigin .45s cubic-bezier(.2,1.6,.4,1)}
@@ -104,10 +111,12 @@ body.home #keyboard{height:20dvh;min-height:130px}
   <div id="ground"></div><div id="horizon"></div><div id="floaters"></div>
   <div id="danger"></div><div id="edgepulse"></div>
   <div id="hud" class="hidden">
-    <div class="box"><div id="levelName"></div><div id="hearts"></div><div id="progress"></div></div>
-    <div class="box" id="hudRight"><div id="combo">x0</div><div id="score">00000</div><div id="diffLabel"></div></div>
+    <div class="hudrow">
+      <div class="box"><div id="levelName"></div><div id="hearts"></div><div id="progress"></div></div>
+      <div class="box" id="hudRight"><div id="combo">x0</div><div id="score">00000</div><div id="diffLabel"></div></div>
+    </div>
+    <div id="speakBtns"><button id="backBtn" type="button">← 返回</button><span class="spacer"></span><button id="speakBtn" type="button">🔊 重聽</button><button id="slowBtn" type="button">🐢 慢慢唸</button><button id="fsBtn" type="button">⛶ 全螢幕</button></div>
   </div>
-  <div id="speakBtns"><button id="speakBtn" type="button">🔊 重聽</button><button id="slowBtn" type="button">🐢 慢慢唸</button><button id="fsBtn" type="button">⛶ 全螢幕</button></div>
   <div class="wordwrap hidden" id="nextWord"><div class="hint"></div><div class="word"></div></div>
   <div class="wordwrap hidden" id="curWord"><div class="hint"></div><div class="word"></div></div>
   <div id="wrongX">✕</div>
@@ -119,11 +128,9 @@ body.home #keyboard{height:20dvh;min-height:130px}
     <div class="diffrow" id="diffRow"></div>
     <div class="groupLabel">低年級 GRADES 2–3</div>
     <div class="levelrow" id="lowRow"></div>
-    <div class="groupLabel">五年級 GRADE 5・主題關</div>
-    <div class="levelrow" id="g5Row"></div>
-    <div class="groupLabel">六年級 GRADE 6・主題關</div>
-    <div class="levelrow" id="g6Row"></div>
-    <div class="homefoot">共 9 關・每關隨機抽 10 個單字・速度慢慢變快・打完自動下一關</div>
+    <div class="groupLabel">高年級 GRADES 5–6</div>
+    <div class="levelrow" id="highRow"></div>
+    <div class="homefoot">共 5 關・高年級每關從 100 字隨機抽 10 字・速度慢慢變快・打完自動下一關</div>
   </div>
 
   <div class="overlay hidden" id="banner"><div class="bigword" id="bannerText">LEVEL CLEAR!</div><div class="subtitle" id="bannerSub"></div></div>
@@ -149,42 +156,38 @@ const LEVELS=[
  {id:"03",zh:"數字",en:"NUMBERS",group:"low",pool:[
   W("one","一","1️⃣"),W("two","二","2️⃣"),W("three","三","3️⃣"),W("four","四","4️⃣"),W("five","五","5️⃣"),W("six","六","6️⃣"),W("seven","七","7️⃣"),
   W("eight","八","8️⃣"),W("nine","九","9️⃣"),W("ten","十","🔟")]},
- {id:"04",zh:"五年級・食物家庭",en:"GRADE 5 FOOD & FAMILY",group:"g5",pool:[
+ {id:"04",zh:"五年級",en:"GRADE 5",group:"high",pool:[
   W("breakfast","早餐","🍳"),W("lunch","午餐","🍱"),W("dinner","晚餐","🍽️"),W("hungry","肚子餓","😋"),W("thirsty","口渴","🥤"),W("delicious","美味的","😍"),W("rice","米飯","🍚"),
   W("noodles","麵條","🍜"),W("bread","麵包","🍞"),W("egg","蛋","🥚"),W("milk","牛奶","🥛"),W("juice","果汁","🧃"),W("apple","蘋果","🍎"),W("banana","香蕉","🍌"),
   W("cake","蛋糕","🍰"),W("soup","湯","🍲"),W("salad","沙拉","🥗"),W("pizza","披薩","🍕"),W("sandwich","三明治","🥪"),W("cookie","餅乾","🍪"),W("candy","糖果","🍬"),
   W("father","爸爸","👨"),W("mother","媽媽","👩"),W("brother","兄弟","👦"),W("sister","姊妹","👧"),W("grandpa","爺爺","👴"),W("grandma","奶奶","👵"),W("baby","嬰兒","👶"),
-  W("family","家人","👨‍👩‍👧"),W("rabbit","兔子","🐰"),W("elephant","大象","🐘"),W("monkey","猴子","🐵"),W("tiger","老虎","🐯"),W("horse","馬","🐴")]},
- {id:"05",zh:"五年級・時間天氣",en:"GRADE 5 TIME & WEATHER",group:"g5",pool:[
-  W("weather","天氣","🌤️"),W("sunny","晴朗的","☀️"),W("rainy","下雨的","🌧️"),W("cloudy","多雲的","☁️"),W("windy","有風的","💨"),W("Monday","星期一","📅"),W("Tuesday","星期二","📅"),
-  W("Wednesday","星期三","📅"),W("Thursday","星期四","📅"),W("Friday","星期五","📅"),W("Saturday","星期六","📅"),W("Sunday","星期日","📅"),W("January","一月","🗓️"),W("February","二月","🗓️"),
-  W("March","三月","🗓️"),W("April","四月","🗓️"),W("May","五月","🗓️"),W("June","六月","🗓️"),W("July","七月","🗓️"),W("August","八月","🗓️"),W("September","九月","🗓️"),
-  W("October","十月","🗓️"),W("November","十一月","🗓️"),W("December","十二月","🗓️"),W("spring","春天","🌸"),W("summer","夏天","🌻"),W("autumn","秋天","🍂"),W("winter","冬天","❄️"),
-  W("happy","快樂的","😊"),W("sad","難過的","😢"),W("tall","高的","🦒"),W("short","矮的／短的","📐"),W("big","大的","🐘"),W("small","小的","🐜")]},
- {id:"06",zh:"五年級・學校生活",en:"GRADE 5 SCHOOL LIFE",group:"g5",pool:[
-  W("English","英文","🔤"),W("science","自然科學","🔬"),W("music","音樂","🎵"),W("art","美術","🎨"),W("subject","科目","📚"),W("favorite","最喜歡的","⭐"),W("school","學校","🏫"),
-  W("classroom","教室","🚪"),W("pencil","鉛筆","✏️"),W("eraser","橡皮擦","🧽"),W("ruler","尺","📏"),W("notebook","筆記本","📓"),W("homework","功課","📝"),W("math","數學","➗"),
-  W("Chinese","中文","🈶"),W("head","頭","🗣️"),W("eye","眼睛","👁️"),W("ear","耳朵","👂"),W("nose","鼻子","👃"),W("mouth","嘴巴","👄"),W("hand","手","✋"),
-  W("foot","腳","🦶"),W("shirt","襯衫","👕"),W("pants","褲子","👖"),W("dress","洋裝","👗"),W("shoes","鞋子","👟"),W("hat","帽子","🧢"),W("jacket","夾克","🧥"),
-  W("sheep","綿羊","🐑"),W("chicken","雞","🐔"),W("fast","快的","⚡"),W("slow","慢的","🐌")]},
- {id:"07",zh:"六年級・場所交通",en:"GRADE 6 PLACES & TRAVEL",group:"g6",pool:[
+  W("family","家人","👨‍👩‍👧"),W("rabbit","兔子","🐰"),W("elephant","大象","🐘"),W("monkey","猴子","🐵"),W("tiger","老虎","🐯"),W("horse","馬","🐴"),W("weather","天氣","🌤️"),
+  W("sunny","晴朗的","☀️"),W("rainy","下雨的","🌧️"),W("cloudy","多雲的","☁️"),W("windy","有風的","💨"),W("Monday","星期一","📅"),W("Tuesday","星期二","📅"),W("Wednesday","星期三","📅"),
+  W("Thursday","星期四","📅"),W("Friday","星期五","📅"),W("Saturday","星期六","📅"),W("Sunday","星期日","📅"),W("January","一月","🗓️"),W("February","二月","🗓️"),W("March","三月","🗓️"),
+  W("April","四月","🗓️"),W("May","五月","🗓️"),W("June","六月","🗓️"),W("July","七月","🗓️"),W("August","八月","🗓️"),W("September","九月","🗓️"),W("October","十月","🗓️"),
+  W("November","十一月","🗓️"),W("December","十二月","🗓️"),W("spring","春天","🌸"),W("summer","夏天","🌻"),W("autumn","秋天","🍂"),W("winter","冬天","❄️"),W("happy","快樂的","😊"),
+  W("sad","難過的","😢"),W("tall","高的","🦒"),W("short","矮的／短的","📐"),W("big","大的","🐘"),W("small","小的","🐜"),W("English","英文","🔤"),W("science","自然科學","🔬"),
+  W("music","音樂","🎵"),W("art","美術","🎨"),W("subject","科目","📚"),W("favorite","最喜歡的","⭐"),W("school","學校","🏫"),W("classroom","教室","🚪"),W("pencil","鉛筆","✏️"),
+  W("eraser","橡皮擦","🧽"),W("ruler","尺","📏"),W("notebook","筆記本","📓"),W("homework","功課","📝"),W("math","數學","➗"),W("Chinese","中文","🈶"),W("head","頭","🗣️"),
+  W("eye","眼睛","👁️"),W("ear","耳朵","👂"),W("nose","鼻子","👃"),W("mouth","嘴巴","👄"),W("hand","手","✋"),W("foot","腳","🦶"),W("shirt","襯衫","👕"),
+  W("pants","褲子","👖"),W("dress","洋裝","👗"),W("shoes","鞋子","👟"),W("hat","帽子","🧢"),W("jacket","夾克","🧥"),W("sheep","綿羊","🐑"),W("chicken","雞","🐔"),
+  W("fast","快的","⚡"),W("slow","慢的","🐌")]},
+ {id:"05",zh:"六年級",en:"GRADE 6",group:"high",pool:[
   W("hospital","醫院","🏥"),W("bookstore","書店","📚"),W("supermarket","超市","🛒"),W("restaurant","餐廳","🍴"),W("library","圖書館","📖"),W("station","車站","🚉"),W("airport","機場","✈️"),
   W("park","公園","🌳"),W("market","市場","🏪"),W("bakery","麵包店","🥐"),W("bank","銀行","🏦"),W("hotel","飯店","🏨"),W("museum","博物館","🏛️"),W("beach","海灘","🏖️"),
   W("farm","農場","🚜"),W("office","辦公室","🏢"),W("zoo","動物園","🦁"),W("playground","遊樂場","🛝"),W("village","村莊","🏡"),W("bus","公車","🚌"),W("train","火車","🚆"),
   W("taxi","計程車","🚕"),W("bicycle","腳踏車","🚲"),W("boat","小船","⛵"),W("ship","大船","🚢"),W("plane","飛機","✈️"),W("truck","卡車","🚚"),W("scooter","機車","🛵"),
-  W("travel","旅行","🧳"),W("vacation","假期","🏖️"),W("country","國家","🌍"),W("watch","觀看","👀"),W("play","玩","🎮"),W("jump","跳","🦘")]},
- {id:"08",zh:"六年級・職業運動",en:"GRADE 6 JOBS & SPORTS",group:"g6",pool:[
-  W("doctor","醫生","🧑‍⚕️"),W("nurse","護理師","👩‍⚕️"),W("teacher","老師","🧑‍🏫"),W("farmer","農夫","🧑‍🌾"),W("driver","司機","🚗"),W("cook","廚師","🧑‍🍳"),W("singer","歌手","🎤"),
-  W("student","學生","🎒"),W("worker","工人","👷"),W("police","警察","👮"),W("firefighter","消防員","🧑‍🚒"),W("writer","作家","✍️"),W("painter","畫家","🧑‍🎨"),W("dancer","舞者","💃"),
-  W("baseball","棒球","⚾"),W("basketball","籃球","🏀"),W("soccer","足球","⚽"),W("swimming","游泳","🏊"),W("fishing","釣魚","🎣"),W("camping","露營","🏕️"),W("tennis","網球","🎾"),
-  W("running","跑步","🏃"),W("dancing","跳舞","🩰"),W("singing","唱歌","🎶"),W("reading","閱讀","📖"),W("drawing","畫畫","🖍️"),W("cooking","烹飪","🍳"),W("hiking","健行","🥾"),
-  W("eat","吃","🍽️"),W("drink","喝","🥤"),W("walk","走路","🚶"),W("run","跑","🏃")]},
- {id:"09",zh:"六年級・自然健康",en:"GRADE 6 NATURE & HEALTH",group:"g6",pool:[
-  W("headache","頭痛","🤕"),W("fever","發燒","🤒"),W("medicine","藥","💊"),W("healthy","健康的","🥗"),W("exercise","運動","🏃"),W("mountain","山","⛰️"),W("tooth","牙齒","🦷"),
-  W("stomach","肚子","🫃"),W("toothache","牙痛","😖"),W("cough","咳嗽","🤧"),W("tired","累的","🥱"),W("strong","強壯的","💪"),W("weak","虛弱的","😩"),W("river","河流","🏞️"),
-  W("lake","湖","🛶"),W("forest","森林","🌲"),W("island","島嶼","🏝️"),W("ocean","海洋","🌊"),W("sky","天空","☁️"),W("moon","月亮","🌙"),W("star","星星","⭐"),
-  W("flower","花","🌸"),W("tree","樹","🌳"),W("wake","醒來","⏰"),W("sleep","睡覺","😴"),W("study","讀書","📚"),W("morning","早上","🌅"),W("evening","傍晚","🌇"),
-  W("night","夜晚","🌃"),W("today","今天","📅"),W("tomorrow","明天","➡️"),W("yesterday","昨天","⬅️"),W("hot","熱的","🥵"),W("cold","冷的","🥶")]}
+  W("travel","旅行","🧳"),W("vacation","假期","🏖️"),W("country","國家","🌍"),W("watch","觀看","👀"),W("play","玩","🎮"),W("jump","跳","🦘"),W("doctor","醫生","🧑‍⚕️"),
+  W("nurse","護理師","👩‍⚕️"),W("teacher","老師","🧑‍🏫"),W("farmer","農夫","🧑‍🌾"),W("driver","司機","🚗"),W("cook","廚師","🧑‍🍳"),W("singer","歌手","🎤"),W("student","學生","🎒"),
+  W("worker","工人","👷"),W("police","警察","👮"),W("firefighter","消防員","🧑‍🚒"),W("writer","作家","✍️"),W("painter","畫家","🧑‍🎨"),W("dancer","舞者","💃"),W("baseball","棒球","⚾"),
+  W("basketball","籃球","🏀"),W("soccer","足球","⚽"),W("swimming","游泳","🏊"),W("fishing","釣魚","🎣"),W("camping","露營","🏕️"),W("tennis","網球","🎾"),W("running","跑步","🏃"),
+  W("dancing","跳舞","🩰"),W("singing","唱歌","🎶"),W("reading","閱讀","📖"),W("drawing","畫畫","🖍️"),W("cooking","烹飪","🍳"),W("hiking","健行","🥾"),W("eat","吃","🍽️"),
+  W("drink","喝","🥤"),W("walk","走路","🚶"),W("run","跑","🏃"),W("headache","頭痛","🤕"),W("fever","發燒","🤒"),W("medicine","藥","💊"),W("healthy","健康的","🥗"),
+  W("exercise","運動","🏃"),W("mountain","山","⛰️"),W("tooth","牙齒","🦷"),W("stomach","肚子","🫃"),W("toothache","牙痛","😖"),W("cough","咳嗽","🤧"),W("tired","累的","🥱"),
+  W("strong","強壯的","💪"),W("weak","虛弱的","😩"),W("river","河流","🏞️"),W("lake","湖","🛶"),W("forest","森林","🌲"),W("island","島嶼","🏝️"),W("ocean","海洋","🌊"),
+  W("sky","天空","☁️"),W("moon","月亮","🌙"),W("star","星星","⭐"),W("flower","花","🌸"),W("tree","樹","🌳"),W("wake","醒來","⏰"),W("sleep","睡覺","😴"),
+  W("study","讀書","📚"),W("morning","早上","🌅"),W("evening","傍晚","🌇"),W("night","夜晚","🌃"),W("today","今天","📅"),W("tomorrow","明天","➡️"),W("yesterday","昨天","⬅️"),
+  W("hot","熱的","🥵"),W("cold","冷的","🥶")]}
 ];
 const DIFFS={
  easy:{zh:"簡單",en:"EASY",note:"超慢・慢慢加速",start:12.0,end:8.5,levelStep:0.5,extra:0.5},
@@ -195,7 +198,9 @@ const $=id=>document.getElementById(id);
 const stage=$("stage"),canvas=$("fx"),ctx=canvas.getContext("2d");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let diff="normal",state="home",sequence=[],seqPos=0,levelIdx=0,queue=[],cur=null,typed=0,completed=0,started=0,hearts=3;
-let score=0,levelStartScore=0,combo=0,bestCombo=0,rightKeys=0,wrongKeys=0,wordStart=0,wordDur=6000,particles=[],lastOrder={};
+let score=0,levelStartScore=0,combo=0,bestCombo=0,rightKeys=0,wrongKeys=0,wordStart=0,wordDur=6000,particles=[],lastOrder={},timers=[];
+function later(fn,ms){timers.push(setTimeout(fn,ms));}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
 
 // floating background letters
 (function(){const box=$("floaters"),letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -210,7 +215,7 @@ Object.entries(DIFFS).forEach(([key,d])=>{const b=document.createElement("button
  $("diffRow").appendChild(b);});
 LEVELS.forEach((lv,i)=>{const b=document.createElement("button");b.type="button";b.className="levelbtn";
  b.innerHTML=lv.id+" "+lv.zh+"<small>"+lv.en+"</small>";b.onclick=()=>startRun(i);
- $({low:"lowRow",g5:"g5Row",g6:"g6Row"}[lv.group]).appendChild(b);});
+ $({low:"lowRow",high:"highRow"}[lv.group]).appendChild(b);});
 
 // keyboard
 const keyEls={};
@@ -232,7 +237,7 @@ $("speakBtn").onclick=()=>{if(cur)speak(cur.w,false);};
 $("slowBtn").onclick=()=>{if(cur)speak(cur.w,true);};
 
 function startRun(idx){score=0;combo=0;bestCombo=0;rightKeys=0;wrongKeys=0;
- sequence=idx<=2?[0,1,2].slice(idx):idx<=5?[3,4,5].slice(idx-3):[6,7,8].slice(idx-6);seqPos=0;startLevel();}
+ sequence=idx<=2?[0,1,2].slice(idx):idx===3?[3,4]:[4];seqPos=0;startLevel();}
 function startLevel(){levelIdx=sequence[seqPos];const lv=LEVELS[levelIdx];
  levelStartScore=score;document.body.classList.remove("home");queue=drawWords(lv);completed=0;started=0;hearts=3;combo=0;state="playing";
  $("home").classList.add("hidden");$("endScreen").classList.add("hidden");$("banner").classList.add("hidden");
@@ -275,21 +280,21 @@ function completeWord(){state="between";const bonus=50+cur.w.length*10;score+=bo
  const p=wordCenter();burst(p.x,p.y,reduced?14:46);
  const pop=document.createElement("div");pop.className="scorepop";pop.textContent="+"+bonus;
  pop.style.left=p.x+"px";pop.style.top=p.y+"px";stage.appendChild(pop);setTimeout(()=>pop.remove(),920);
- buildProgress();updateHud();highlightKey();setTimeout(nextWord,280);}
+ buildProgress();updateHud();highlightKey();later(nextWord,280);}
 function landWord(){state="between";hearts--;combo=0;updateHud();highlightKey();
  const p=wordCenter();const sh=document.createElement("div");sh.className="shock";
  sh.style.left=p.x+"px";sh.style.top=(stage.clientHeight*0.82)+"px";stage.appendChild(sh);setTimeout(()=>sh.remove(),580);
  if(!reduced){stage.classList.remove("shake");void stage.offsetWidth;stage.classList.add("shake");}
  burst(p.x,stage.clientHeight*0.82,22);
- if(hearts<=0){setTimeout(()=>endScreen(false),650);return;}
- queue.push(cur);setTimeout(nextWord,420);}
+ if(hearts<=0){later(()=>endScreen(false),650);return;}
+ queue.push(cur);later(nextWord,420);}
 function levelClear(){state="banner";$("curWord").classList.add("hidden");$("nextWord").classList.add("hidden");
  $("danger").style.opacity=0;confetti();
  const last=seqPos>=sequence.length-1;
  $("bannerText").textContent="LEVEL CLEAR!";
  $("bannerSub").textContent=last?"全部完成！":"下一關："+LEVELS[sequence[seqPos+1]].zh;
  $("banner").classList.remove("hidden");
- setTimeout(()=>{if(last)endScreen(true);else{seqPos++;startLevel();}},2000);}
+ later(()=>{if(last)endScreen(true);else{seqPos++;startLevel();}},2000);}
 function endScreen(won){state="end";$("banner").classList.add("hidden");
  $("curWord").classList.add("hidden");$("nextWord").classList.add("hidden");
  $("speakBtns").style.display="none";$("danger").style.opacity=0;highlightKey();
@@ -299,8 +304,14 @@ function endScreen(won){state="end";$("banner").classList.add("hidden");
  $("againBtn").textContent=won?"AGAIN 再玩一次":"AGAIN 重玩本關";
  $("endScreen").classList.remove("hidden");if(won)confetti();}
 $("againBtn").onclick=()=>{if($("endTitle").textContent==="YOU WIN!")startRun(sequence[0]);else{score=levelStartScore;combo=0;startLevel();}};
-$("homeBtn").onclick=()=>{state="home";document.body.classList.add("home");$("endScreen").classList.add("hidden");$("hud").classList.add("hidden");
- $("speakBtns").style.display="none";$("home").classList.remove("hidden");};
+function goHome(){clearTimers();try{speechSynthesis.cancel();}catch(e){}
+ state="home";cur=null;queue=[];combo=0;document.body.classList.add("home");
+ $("endScreen").classList.add("hidden");$("banner").classList.add("hidden");$("hud").classList.add("hidden");
+ $("curWord").classList.add("hidden");$("nextWord").classList.add("hidden");
+ $("speakBtns").style.display="none";$("danger").style.opacity=0;highlightKey();
+ $("home").classList.remove("hidden");}
+$("homeBtn").onclick=goHome;
+$("backBtn").onclick=goHome;
 
 // particles
 function resize(){canvas.width=stage.clientWidth;canvas.height=stage.clientHeight;}
@@ -312,8 +323,7 @@ function confetti(){if(reduced)return;const colors=["#ff4d1c","#ffb03a","#ffd23f
  for(let i=0;i<110;i++)particles.push({x:Math.random()*canvas.width,y:-20-Math.random()*120,
   vx:(Math.random()-0.5)*2,vy:2+Math.random()*3,life:1.6,size:3+Math.random()*6,color:colors[i%colors.length],grav:0.03});}
 
-function frame(now){document.getElementById("fsBtn").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();}else{alert("iPhone Safari 不支援網頁全螢幕，請按分享按鈕 →「加入主畫面」，從主畫面圖示開啟就是全螢幕。");}}catch(e){alert("請按分享按鈕 →「加入主畫面」，從主畫面圖示開啟就是全螢幕。");}});
-requestAnimationFrame(frame);
+function frame(now){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  particles=particles.filter(p=>p.life>0);
  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.grav!==undefined?p.grav:0.16;p.life-=0.016;
@@ -321,10 +331,10 @@ requestAnimationFrame(frame);
  ctx.globalAlpha=1;
  if(state!=="playing"||!cur)return;
  const p=Math.min(1,(now-wordStart)/wordDur),H=stage.clientHeight;
- const top=16+p*58,scale=0.45+p*0.62;
+ const top=24+p*50,scale=0.45+p*0.62;
  const cw=$("curWord");cw.style.top=top+"%";cw.style.transform="translate(-50%,-50%) scale("+scale+")";
  cw.style.filter="drop-shadow(0 "+(p*16)+"px "+(p*10)+"px rgba(20,18,16,.28))";
- const nw=$("nextWord");nw.style.top=Math.max(9,top-17)+"%";nw.style.transform="translate(-50%,-50%) scale("+(scale*0.6)+")";
+ const nw=$("nextWord");nw.style.top=Math.max(15,top-16)+"%";nw.style.transform="translate(-50%,-50%) scale("+(scale*0.6)+")";
  $("danger").style.opacity=p>0.62?((p-0.62)/0.38*0.9):0;
  if(p>=1)landWord();}
 document.getElementById("fsBtn").addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();}else{alert("iPhone Safari 不支援網頁全螢幕，請按分享按鈕 →「加入主畫面」，從主畫面圖示開啟就是全螢幕。");}}catch(e){alert("請按分享按鈕 →「加入主畫面」，從主畫面圖示開啟就是全螢幕。");}});
