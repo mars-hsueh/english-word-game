@@ -72,24 +72,34 @@ h1.title{font-family:Anton,"Arial Black",sans-serif;font-size:clamp(38px,10vw,74
 .levelbtn{font:inherit;text-align:left;border:3px solid #141210;background:rgba(255,253,246,.94);border-radius:14px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 #141210;font-weight:900;font-size:17px;line-height:1.25}
 .levelbtn small{display:block;font-family:Anton,sans-serif;font-size:12px;letter-spacing:.14em;color:#ff4d1c}
 .levelbtn:active,.diffrow button:active,.bigbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #141210}
-.homefoot{margin-top:12px;font-size:13px;font-weight:700;color:#6b5f4c}
+#home{justify-content:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
+#home .title{font-size:clamp(32px,8.5vw,58px)}
+#home .subtitle{margin:6px 0 8px}
+#home .diffrow{margin-bottom:6px}
+#home .diffrow button{padding:6px 12px;font-size:15px}
+#home .groupLabel{margin:6px 0 4px}
+#home .levelrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(580px,100%)}
+#home .levelbtn{text-align:center;padding:7px 4px;font-size:15px}
+#home .levelbtn small{font-size:10px;letter-spacing:.06em}
+body.home #keyboard{height:20dvh;min-height:130px}
+.homefoot{margin-top:9px;font-size:13px;font-weight:700;color:#6b5f4c}
 .bigword{font-family:Anton,"Arial Black",sans-serif;font-size:clamp(44px,13vw,96px);line-height:1;text-shadow:5px 5px 0 rgba(255,77,28,.85);animation:bigin .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes bigin{from{transform:scale(.4);opacity:0}}
 .resultbox{font-size:19px;font-weight:900;line-height:1.7;margin:14px 0}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .bigbtn.primary{background:#ff4d1c;color:#fff}
-#keyboard{height:40dvh;min-height:210px;background:linear-gradient(#2a2724,#100f0e);padding:12px 8px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;perspective:700px;z-index:5}
+#keyboard{height:34dvh;min-height:190px;background:linear-gradient(#2a2724,#100f0e);padding:12px 8px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;perspective:700px;z-index:5}
 .krow{flex:1;display:flex;gap:7px;justify-content:center}
 .key{position:relative;flex:1;max-width:96px;border:none;border-radius:12px;background:linear-gradient(#4a463f,#262320);color:#fff;font-family:Anton,"Arial Black",sans-serif;font-size:clamp(19px,5.4vw,32px);cursor:pointer;box-shadow:0 6px 0 #000,inset 0 1px 0 rgba(255,255,255,.35);transform:rotateX(8deg);overflow:hidden}
 .key:active,.key.hit{transform:rotateX(8deg) translateY(4px);box-shadow:0 2px 0 #000}
 .key.next{background:linear-gradient(#ff7a45,#ff4d1c);box-shadow:0 6px 0 #8f2404,0 0 22px rgba(255,77,28,.9)}
 .key .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%);animation:ripple .5s ease-out forwards;pointer-events:none}
 @keyframes ripple{from{width:8px;height:8px;opacity:.9}to{width:170px;height:170px;opacity:0}}
-@media (max-height:640px){#keyboard{height:38dvh;min-height:180px}.homefoot{display:none}}
+@media (max-height:640px){#keyboard{height:32dvh;min-height:165px}.homefoot{display:none}}
 @media (prefers-reduced-motion:reduce){#ground,.float-letter{animation:none}.bigword{animation:none}#stage.shake{animation:none}}
 </style>
 </head>
-<body>
+<body class="home">
 <div id="stage">
   <div id="ground"></div><div id="horizon"></div><div id="floaters"></div>
   <div id="danger"></div><div id="edgepulse"></div>
@@ -109,9 +119,11 @@ h1.title{font-family:Anton,"Arial Black",sans-serif;font-size:clamp(38px,10vw,74
     <div class="diffrow" id="diffRow"></div>
     <div class="groupLabel">低年級 GRADES 2–3</div>
     <div class="levelrow" id="lowRow"></div>
-    <div class="groupLabel">高年級 GRADES 5–6</div>
-    <div class="levelrow" id="highRow"></div>
-    <div class="homefoot">每一關 10 個單字・高年級從 100 字隨機抽 10 字・速度慢慢變快・打完自動下一關</div>
+    <div class="groupLabel">五年級 GRADE 5・主題關</div>
+    <div class="levelrow" id="g5Row"></div>
+    <div class="groupLabel">六年級 GRADE 6・主題關</div>
+    <div class="levelrow" id="g6Row"></div>
+    <div class="homefoot">共 9 關・每關隨機抽 10 個單字・速度慢慢變快・打完自動下一關</div>
   </div>
 
   <div class="overlay hidden" id="banner"><div class="bigword" id="bannerText">LEVEL CLEAR!</div><div class="subtitle" id="bannerSub"></div></div>
@@ -128,33 +140,51 @@ h1.title{font-family:Anton,"Arial Black",sans-serif;font-size:clamp(38px,10vw,74
 "use strict";
 const W=(w,zh,e)=>({w,zh,e});
 const LEVELS=[
- {id:"01",zh:"顏色",en:"COLORS",group:"low",pool:[W("red","紅色","🔴"),W("blue","藍色","🔵"),W("green","綠色","🟢"),W("yellow","黃色","🟡"),W("pink","粉紅色","🩷"),W("black","黑色","⚫"),W("white","白色","⚪"),W("orange","橘色","🟠"),W("purple","紫色","🟣"),W("brown","棕色","🟤")]},
- {id:"02",zh:"動物",en:"ANIMALS",group:"low",pool:[W("cat","貓","🐱"),W("dog","狗","🐶"),W("pig","豬","🐷"),W("cow","牛","🐮"),W("fish","魚","🐟"),W("bird","鳥","🐦"),W("duck","鴨子","🦆"),W("bear","熊","🐻"),W("frog","青蛙","🐸"),W("lion","獅子","🦁")]},
- {id:"03",zh:"數字",en:"NUMBERS",group:"low",pool:[W("one","一","1️⃣"),W("two","二","2️⃣"),W("three","三","3️⃣"),W("four","四","4️⃣"),W("five","五","5️⃣"),W("six","六","6️⃣"),W("seven","七","7️⃣"),W("eight","八","8️⃣"),W("nine","九","9️⃣"),W("ten","十","🔟")]},
- {id:"04",zh:"五年級",en:"GRADE 5",group:"high",pool:[
-  W("breakfast","早餐","🍳"),W("lunch","午餐","🍱"),W("dinner","晚餐","🍽️"),W("hungry","肚子餓","😋"),W("thirsty","口渴","🥤"),W("delicious","美味的","😍"),W("weather","天氣","🌤️"),W("sunny","晴朗的","☀️"),W("rainy","下雨的","🌧️"),W("cloudy","多雲的","☁️"),W("windy","有風的","💨"),W("Monday","星期一","📅"),W("Tuesday","星期二","📅"),W("Wednesday","星期三","📅"),W("Thursday","星期四","📅"),W("Friday","星期五","📅"),W("Saturday","星期六","📅"),W("Sunday","星期日","📅"),W("January","一月","🗓️"),W("February","二月","🗓️"),W("March","三月","🗓️"),W("April","四月","🗓️"),W("May","五月","🗓️"),W("June","六月","🗓️"),W("English","英文","🔤"),W("science","自然科學","🔬"),W("music","音樂","🎵"),W("art","美術","🎨"),W("subject","科目","📚"),W("favorite","最喜歡的","⭐"),
-  W("July","七月","🗓️"),W("August","八月","🗓️"),W("September","九月","🗓️"),W("October","十月","🗓️"),W("November","十一月","🗓️"),W("December","十二月","🗓️"),W("spring","春天","🌸"),
-  W("summer","夏天","🌻"),W("autumn","秋天","🍂"),W("winter","冬天","❄️"),W("rice","米飯","🍚"),W("noodles","麵條","🍜"),W("bread","麵包","🍞"),W("egg","蛋","🥚"),
-  W("milk","牛奶","🥛"),W("juice","果汁","🧃"),W("apple","蘋果","🍎"),W("banana","香蕉","🍌"),W("cake","蛋糕","🍰"),W("soup","湯","🍲"),W("salad","沙拉","🥗"),
-  W("pizza","披薩","🍕"),W("sandwich","三明治","🥪"),W("cookie","餅乾","🍪"),W("candy","糖果","🍬"),W("father","爸爸","👨"),W("mother","媽媽","👩"),W("brother","兄弟","👦"),
-  W("sister","姊妹","👧"),W("grandpa","爺爺","👴"),W("grandma","奶奶","👵"),W("baby","嬰兒","👶"),W("family","家人","👨‍👩‍👧"),W("school","學校","🏫"),W("classroom","教室","🚪"),
-  W("pencil","鉛筆","✏️"),W("eraser","橡皮擦","🧽"),W("ruler","尺","📏"),W("notebook","筆記本","📓"),W("homework","功課","📝"),W("math","數學","➗"),W("Chinese","中文","🈶"),
-  W("head","頭","🗣️"),W("eye","眼睛","👁️"),W("ear","耳朵","👂"),W("nose","鼻子","👃"),W("mouth","嘴巴","👄"),W("hand","手","✋"),W("foot","腳","🦶"),
-  W("shirt","襯衫","👕"),W("pants","褲子","👖"),W("dress","洋裝","👗"),W("shoes","鞋子","👟"),W("hat","帽子","🧢"),W("jacket","夾克","🧥"),W("rabbit","兔子","🐰"),
-  W("elephant","大象","🐘"),W("monkey","猴子","🐵"),W("tiger","老虎","🐯"),W("horse","馬","🐴"),W("sheep","綿羊","🐑"),W("chicken","雞","🐔"),W("happy","快樂的","😊"),
-  W("sad","難過的","😢"),W("tall","高的","🦒"),W("short","矮的／短的","📐"),W("big","大的","🐘"),W("small","小的","🐜"),W("fast","快的","⚡"),W("slow","慢的","🐌")]},
- {id:"05",zh:"六年級",en:"GRADE 6",group:"high",pool:[
-  W("hospital","醫院","🏥"),W("bookstore","書店","📚"),W("supermarket","超市","🛒"),W("restaurant","餐廳","🍴"),W("library","圖書館","📖"),W("station","車站","🚉"),W("airport","機場","✈️"),W("doctor","醫生","🧑‍⚕️"),W("nurse","護理師","👩‍⚕️"),W("teacher","老師","🧑‍🏫"),W("farmer","農夫","🧑‍🌾"),W("driver","司機","🚗"),W("cook","廚師","🧑‍🍳"),W("singer","歌手","🎤"),W("baseball","棒球","⚾"),W("basketball","籃球","🏀"),W("soccer","足球","⚽"),W("swimming","游泳","🏊"),W("fishing","釣魚","🎣"),W("camping","露營","🏕️"),W("headache","頭痛","🤕"),W("fever","發燒","🤒"),W("medicine","藥","💊"),W("healthy","健康的","🥗"),W("exercise","運動","🏃"),W("vacation","假期","🏖️"),W("travel","旅行","🧳"),W("country","國家","🌍"),W("village","村莊","🏡"),W("mountain","山","⛰️"),
+ {id:"01",zh:"顏色",en:"COLORS",group:"low",pool:[
+  W("red","紅色","🔴"),W("blue","藍色","🔵"),W("green","綠色","🟢"),W("yellow","黃色","🟡"),W("pink","粉紅色","🩷"),W("black","黑色","⚫"),W("white","白色","⚪"),
+  W("orange","橘色","🟠"),W("purple","紫色","🟣"),W("brown","棕色","🟤")]},
+ {id:"02",zh:"動物",en:"ANIMALS",group:"low",pool:[
+  W("cat","貓","🐱"),W("dog","狗","🐶"),W("pig","豬","🐷"),W("cow","牛","🐮"),W("fish","魚","🐟"),W("bird","鳥","🐦"),W("duck","鴨子","🦆"),
+  W("bear","熊","🐻"),W("frog","青蛙","🐸"),W("lion","獅子","🦁")]},
+ {id:"03",zh:"數字",en:"NUMBERS",group:"low",pool:[
+  W("one","一","1️⃣"),W("two","二","2️⃣"),W("three","三","3️⃣"),W("four","四","4️⃣"),W("five","五","5️⃣"),W("six","六","6️⃣"),W("seven","七","7️⃣"),
+  W("eight","八","8️⃣"),W("nine","九","9️⃣"),W("ten","十","🔟")]},
+ {id:"04",zh:"五年級・食物家庭",en:"GRADE 5 FOOD & FAMILY",group:"g5",pool:[
+  W("breakfast","早餐","🍳"),W("lunch","午餐","🍱"),W("dinner","晚餐","🍽️"),W("hungry","肚子餓","😋"),W("thirsty","口渴","🥤"),W("delicious","美味的","😍"),W("rice","米飯","🍚"),
+  W("noodles","麵條","🍜"),W("bread","麵包","🍞"),W("egg","蛋","🥚"),W("milk","牛奶","🥛"),W("juice","果汁","🧃"),W("apple","蘋果","🍎"),W("banana","香蕉","🍌"),
+  W("cake","蛋糕","🍰"),W("soup","湯","🍲"),W("salad","沙拉","🥗"),W("pizza","披薩","🍕"),W("sandwich","三明治","🥪"),W("cookie","餅乾","🍪"),W("candy","糖果","🍬"),
+  W("father","爸爸","👨"),W("mother","媽媽","👩"),W("brother","兄弟","👦"),W("sister","姊妹","👧"),W("grandpa","爺爺","👴"),W("grandma","奶奶","👵"),W("baby","嬰兒","👶"),
+  W("family","家人","👨‍👩‍👧"),W("rabbit","兔子","🐰"),W("elephant","大象","🐘"),W("monkey","猴子","🐵"),W("tiger","老虎","🐯"),W("horse","馬","🐴")]},
+ {id:"05",zh:"五年級・時間天氣",en:"GRADE 5 TIME & WEATHER",group:"g5",pool:[
+  W("weather","天氣","🌤️"),W("sunny","晴朗的","☀️"),W("rainy","下雨的","🌧️"),W("cloudy","多雲的","☁️"),W("windy","有風的","💨"),W("Monday","星期一","📅"),W("Tuesday","星期二","📅"),
+  W("Wednesday","星期三","📅"),W("Thursday","星期四","📅"),W("Friday","星期五","📅"),W("Saturday","星期六","📅"),W("Sunday","星期日","📅"),W("January","一月","🗓️"),W("February","二月","🗓️"),
+  W("March","三月","🗓️"),W("April","四月","🗓️"),W("May","五月","🗓️"),W("June","六月","🗓️"),W("July","七月","🗓️"),W("August","八月","🗓️"),W("September","九月","🗓️"),
+  W("October","十月","🗓️"),W("November","十一月","🗓️"),W("December","十二月","🗓️"),W("spring","春天","🌸"),W("summer","夏天","🌻"),W("autumn","秋天","🍂"),W("winter","冬天","❄️"),
+  W("happy","快樂的","😊"),W("sad","難過的","😢"),W("tall","高的","🦒"),W("short","矮的／短的","📐"),W("big","大的","🐘"),W("small","小的","🐜")]},
+ {id:"06",zh:"五年級・學校生活",en:"GRADE 5 SCHOOL LIFE",group:"g5",pool:[
+  W("English","英文","🔤"),W("science","自然科學","🔬"),W("music","音樂","🎵"),W("art","美術","🎨"),W("subject","科目","📚"),W("favorite","最喜歡的","⭐"),W("school","學校","🏫"),
+  W("classroom","教室","🚪"),W("pencil","鉛筆","✏️"),W("eraser","橡皮擦","🧽"),W("ruler","尺","📏"),W("notebook","筆記本","📓"),W("homework","功課","📝"),W("math","數學","➗"),
+  W("Chinese","中文","🈶"),W("head","頭","🗣️"),W("eye","眼睛","👁️"),W("ear","耳朵","👂"),W("nose","鼻子","👃"),W("mouth","嘴巴","👄"),W("hand","手","✋"),
+  W("foot","腳","🦶"),W("shirt","襯衫","👕"),W("pants","褲子","👖"),W("dress","洋裝","👗"),W("shoes","鞋子","👟"),W("hat","帽子","🧢"),W("jacket","夾克","🧥"),
+  W("sheep","綿羊","🐑"),W("chicken","雞","🐔"),W("fast","快的","⚡"),W("slow","慢的","🐌")]},
+ {id:"07",zh:"六年級・場所交通",en:"GRADE 6 PLACES & TRAVEL",group:"g6",pool:[
+  W("hospital","醫院","🏥"),W("bookstore","書店","📚"),W("supermarket","超市","🛒"),W("restaurant","餐廳","🍴"),W("library","圖書館","📖"),W("station","車站","🚉"),W("airport","機場","✈️"),
   W("park","公園","🌳"),W("market","市場","🏪"),W("bakery","麵包店","🥐"),W("bank","銀行","🏦"),W("hotel","飯店","🏨"),W("museum","博物館","🏛️"),W("beach","海灘","🏖️"),
-  W("farm","農場","🚜"),W("office","辦公室","🏢"),W("zoo","動物園","🦁"),W("playground","遊樂場","🛝"),W("bus","公車","🚌"),W("train","火車","🚆"),W("taxi","計程車","🚕"),
-  W("bicycle","腳踏車","🚲"),W("boat","小船","⛵"),W("ship","大船","🚢"),W("plane","飛機","✈️"),W("truck","卡車","🚚"),W("scooter","機車","🛵"),W("student","學生","🎒"),
-  W("worker","工人","👷"),W("police","警察","👮"),W("firefighter","消防員","🧑‍🚒"),W("writer","作家","✍️"),W("painter","畫家","🧑‍🎨"),W("dancer","舞者","💃"),W("tennis","網球","🎾"),
+  W("farm","農場","🚜"),W("office","辦公室","🏢"),W("zoo","動物園","🦁"),W("playground","遊樂場","🛝"),W("village","村莊","🏡"),W("bus","公車","🚌"),W("train","火車","🚆"),
+  W("taxi","計程車","🚕"),W("bicycle","腳踏車","🚲"),W("boat","小船","⛵"),W("ship","大船","🚢"),W("plane","飛機","✈️"),W("truck","卡車","🚚"),W("scooter","機車","🛵"),
+  W("travel","旅行","🧳"),W("vacation","假期","🏖️"),W("country","國家","🌍"),W("watch","觀看","👀"),W("play","玩","🎮"),W("jump","跳","🦘")]},
+ {id:"08",zh:"六年級・職業運動",en:"GRADE 6 JOBS & SPORTS",group:"g6",pool:[
+  W("doctor","醫生","🧑‍⚕️"),W("nurse","護理師","👩‍⚕️"),W("teacher","老師","🧑‍🏫"),W("farmer","農夫","🧑‍🌾"),W("driver","司機","🚗"),W("cook","廚師","🧑‍🍳"),W("singer","歌手","🎤"),
+  W("student","學生","🎒"),W("worker","工人","👷"),W("police","警察","👮"),W("firefighter","消防員","🧑‍🚒"),W("writer","作家","✍️"),W("painter","畫家","🧑‍🎨"),W("dancer","舞者","💃"),
+  W("baseball","棒球","⚾"),W("basketball","籃球","🏀"),W("soccer","足球","⚽"),W("swimming","游泳","🏊"),W("fishing","釣魚","🎣"),W("camping","露營","🏕️"),W("tennis","網球","🎾"),
   W("running","跑步","🏃"),W("dancing","跳舞","🩰"),W("singing","唱歌","🎶"),W("reading","閱讀","📖"),W("drawing","畫畫","🖍️"),W("cooking","烹飪","🍳"),W("hiking","健行","🥾"),
-  W("tooth","牙齒","🦷"),W("stomach","肚子","🫃"),W("toothache","牙痛","😖"),W("cough","咳嗽","🤧"),W("tired","累的","🥱"),W("strong","強壯的","💪"),W("weak","虛弱的","😩"),
-  W("river","河流","🏞️"),W("lake","湖","🛶"),W("forest","森林","🌲"),W("island","島嶼","🏝️"),W("ocean","海洋","🌊"),W("sky","天空","☁️"),W("moon","月亮","🌙"),
-  W("star","星星","⭐"),W("flower","花","🌸"),W("tree","樹","🌳"),W("wake","醒來","⏰"),W("sleep","睡覺","😴"),W("eat","吃","🍽️"),W("drink","喝","🥤"),
-  W("walk","走路","🚶"),W("run","跑","🏃"),W("jump","跳","🦘"),W("play","玩","🎮"),W("study","讀書","📚"),W("watch","觀看","👀"),W("morning","早上","🌅"),
-  W("evening","傍晚","🌇"),W("night","夜晚","🌃"),W("today","今天","📅"),W("tomorrow","明天","➡️"),W("yesterday","昨天","⬅️"),W("hot","熱的","🥵"),W("cold","冷的","🥶")]}
+  W("eat","吃","🍽️"),W("drink","喝","🥤"),W("walk","走路","🚶"),W("run","跑","🏃")]},
+ {id:"09",zh:"六年級・自然健康",en:"GRADE 6 NATURE & HEALTH",group:"g6",pool:[
+  W("headache","頭痛","🤕"),W("fever","發燒","🤒"),W("medicine","藥","💊"),W("healthy","健康的","🥗"),W("exercise","運動","🏃"),W("mountain","山","⛰️"),W("tooth","牙齒","🦷"),
+  W("stomach","肚子","🫃"),W("toothache","牙痛","😖"),W("cough","咳嗽","🤧"),W("tired","累的","🥱"),W("strong","強壯的","💪"),W("weak","虛弱的","😩"),W("river","河流","🏞️"),
+  W("lake","湖","🛶"),W("forest","森林","🌲"),W("island","島嶼","🏝️"),W("ocean","海洋","🌊"),W("sky","天空","☁️"),W("moon","月亮","🌙"),W("star","星星","⭐"),
+  W("flower","花","🌸"),W("tree","樹","🌳"),W("wake","醒來","⏰"),W("sleep","睡覺","😴"),W("study","讀書","📚"),W("morning","早上","🌅"),W("evening","傍晚","🌇"),
+  W("night","夜晚","🌃"),W("today","今天","📅"),W("tomorrow","明天","➡️"),W("yesterday","昨天","⬅️"),W("hot","熱的","🥵"),W("cold","冷的","🥶")]}
 ];
 const DIFFS={
  easy:{zh:"簡單",en:"EASY",note:"超慢・慢慢加速",start:12.0,end:8.5,levelStep:0.5,extra:0.5},
@@ -180,7 +210,7 @@ Object.entries(DIFFS).forEach(([key,d])=>{const b=document.createElement("button
  $("diffRow").appendChild(b);});
 LEVELS.forEach((lv,i)=>{const b=document.createElement("button");b.type="button";b.className="levelbtn";
  b.innerHTML=lv.id+" "+lv.zh+"<small>"+lv.en+"</small>";b.onclick=()=>startRun(i);
- $(lv.group==="low"?"lowRow":"highRow").appendChild(b);});
+ $({low:"lowRow",g5:"g5Row",g6:"g6Row"}[lv.group]).appendChild(b);});
 
 // keyboard
 const keyEls={};
@@ -192,7 +222,7 @@ addEventListener("keydown",e=>{if(/^[a-zA-Z]$/.test(e.key))press(e.key.toUpperCa
 
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function drawWords(lv){let words;
- if(lv.group==="high"){words=shuffle(lv.pool).slice(0,10);}
+ if(lv.pool.length>10){words=shuffle(lv.pool).slice(0,10);}
  else{do{words=shuffle(lv.pool);}while(lastOrder[lv.id]===words.map(x=>x.w).join(","));}
  lastOrder[lv.id]=words.map(x=>x.w).join(",");return words;}
 function speak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=slow?0.5:0.82;
@@ -202,9 +232,9 @@ $("speakBtn").onclick=()=>{if(cur)speak(cur.w,false);};
 $("slowBtn").onclick=()=>{if(cur)speak(cur.w,true);};
 
 function startRun(idx){score=0;combo=0;bestCombo=0;rightKeys=0;wrongKeys=0;
- sequence=idx<=2?[0,1,2].slice(idx):idx===3?[3,4]:[4];seqPos=0;startLevel();}
+ sequence=idx<=2?[0,1,2].slice(idx):idx<=5?[3,4,5].slice(idx-3):[6,7,8].slice(idx-6);seqPos=0;startLevel();}
 function startLevel(){levelIdx=sequence[seqPos];const lv=LEVELS[levelIdx];
- levelStartScore=score;queue=drawWords(lv);completed=0;started=0;hearts=3;combo=0;state="playing";
+ levelStartScore=score;document.body.classList.remove("home");queue=drawWords(lv);completed=0;started=0;hearts=3;combo=0;state="playing";
  $("home").classList.add("hidden");$("endScreen").classList.add("hidden");$("banner").classList.add("hidden");
  $("hud").classList.remove("hidden");$("speakBtns").style.display="flex";
  $("levelName").textContent=lv.id+" "+lv.zh+" "+lv.en;
@@ -269,7 +299,7 @@ function endScreen(won){state="end";$("banner").classList.add("hidden");
  $("againBtn").textContent=won?"AGAIN 再玩一次":"AGAIN 重玩本關";
  $("endScreen").classList.remove("hidden");if(won)confetti();}
 $("againBtn").onclick=()=>{if($("endTitle").textContent==="YOU WIN!")startRun(sequence[0]);else{score=levelStartScore;combo=0;startLevel();}};
-$("homeBtn").onclick=()=>{state="home";$("endScreen").classList.add("hidden");$("hud").classList.add("hidden");
+$("homeBtn").onclick=()=>{state="home";document.body.classList.add("home");$("endScreen").classList.add("hidden");$("hud").classList.add("hidden");
  $("speakBtns").style.display="none";$("home").classList.remove("hidden");};
 
 // particles
