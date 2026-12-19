@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>國小英文單字遊戲</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="英文單字遊戲">
+<meta name="theme-color" content="#f6efe3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff4d1c'/%3E%3Ctext x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23ff4d1c'/%3E%3Ctext x='90' y='132' font-size='116' font-family='Arial Black,Arial' font-weight='900' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#f6efe3;color:#141210;display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fdf8ec 0%,#f6efe3 55%,#efe3cd 100%)}
+#stage.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,2px)}50%{transform:translate(5px,-2px)}75%{transform:translate(-3px,1px)}}
+#ground{position:absolute;left:-40%;right:-40%;bottom:-6%;height:52%;transform:perspective(320px) rotateX(62deg);transform-origin:bottom;background:repeating-linear-gradient(90deg,rgba(20,18,16,.16) 0 2px,transparent 2px 72px),repeating-linear-gradient(0deg,rgba(255,77,28,.28) 0 2px,transparent 2px 46px);animation:gridflow 1.1s linear infinite;mask-image:linear-gradient(to top,black 55%,transparent);-webkit-mask-image:linear-gradient(to top,black 55%,transparent)}
+@keyframes gridflow{to{background-position:0 0,0 46px}}
+#horizon{position:absolute;left:0;right:0;bottom:41%;height:3px;background:linear-gradient(90deg,transparent,#ff4d1c,transparent);box-shadow:0 0 18px 4px rgba(255,77,28,.55);opacity:.85}
+.float-letter{position:absolute;font-family:Anton,"Arial Black",sans-serif;color:rgba(20,18,16,.07);animation:drift linear infinite;pointer-events:none}
+@keyframes drift{from{transform:translateY(12px) rotate(-4deg)}to{transform:translateY(-26px) rotate(5deg)}}
+#danger{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(255,45,10,.5) 100%)}
+#edgepulse{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 6px #ff4d1c,inset 0 0 60px rgba(255,77,28,.8)}
+#edgepulse.go{animation:edgepulse .55s ease-out}
+@keyframes edgepulse{0%{opacity:1}100%{opacity:0}}
+#fx{position:absolute;inset:0;pointer-events:none}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) 14px 0;z-index:6;pointer-events:none}
+#hud .box{font-weight:900;font-size:14px;line-height:1.35}
+#hearts{font-size:19px;letter-spacing:2px}
+#hearts .lost{opacity:.22;filter:grayscale(1)}
+#progress{display:flex;gap:4px;margin-top:4px}
+#progress i{width:16px;height:9px;border:2px solid #141210;display:block}
+#progress i.on{background:#ff4d1c;border-color:#ff4d1c}
+#hudRight{text-align:right}
+#combo{font-family:Anton,"Arial Black",sans-serif;font-size:26px;line-height:1}
+#combo.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.35);color:#ff4d1c}}
+#score{font-family:Anton,"Arial Black",sans-serif;font-size:19px;letter-spacing:2px}
+#diffLabel{font-size:12px;color:#6b5f4c;font-weight:700}
+#speakBtns{position:absolute;top:calc(64px + env(safe-area-inset-top));right:12px;z-index:7;display:none;gap:8px}
+#speakBtns button{border:2px solid #141210;background:#fffdf6;border-radius:999px;padding:7px 13px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #141210}
+#speakBtns button:active{transform:translateY(2px);box-shadow:0 1px 0 #141210}
+.wordwrap{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:4;width:96%;pointer-events:none;will-change:top,transform}
+#nextWord{opacity:.28;z-index:3}
+.hint{font-size:clamp(17px,4.6vw,26px);font-weight:900;margin-bottom:2px;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+.word{font-family:Anton,"Arial Black","Noto Sans TC",sans-serif;letter-spacing:.04em;line-height:1.02;text-shadow:0 6px 0 rgba(20,18,16,.14),0 14px 26px rgba(20,18,16,.22);white-space:nowrap}
+.word .done{color:#ff4d1c}
+.word .cur{text-decoration:underline;text-decoration-color:#ff4d1c;text-decoration-thickness:.09em;text-underline-offset:.12em}
+#wrongX{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:34vmin;color:#fff;text-shadow:0 0 0 #fff,0 8px 30px rgba(0,0,0,.35);z-index:8;pointer-events:none}
+.scorepop{position:absolute;z-index:9;font-family:Anton,sans-serif;font-size:34px;color:#ff4d1c;transform:translate(-50%,-50%);pointer-events:none;animation:scorepop .9s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes scorepop{to{transform:translate(-50%,-170%) scale(1.25);opacity:0}}
+.shock{position:absolute;z-index:5;border:5px solid #ff4d1c;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:shock .55s ease-out forwards}
+@keyframes shock{from{width:20px;height:20px;opacity:.95}to{width:340px;height:340px;opacity:0}}
+.overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 16px;overflow-y:auto}
+.hidden{display:none!important}
+h1.title{font-family:Anton,"Arial Black",sans-serif;font-size:clamp(38px,10vw,74px);margin:0;line-height:1;letter-spacing:.02em;text-shadow:4px 4px 0 rgba(255,77,28,.85)}
+.subtitle{font-weight:900;font-size:clamp(15px,4.2vw,20px);margin:8px 0 12px}
+.diffrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.diffrow button,.bigbtn{font:inherit;font-weight:900;border:3px solid #141210;background:#fffdf6;border-radius:14px;padding:9px 16px;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #141210}
+.diffrow button.sel{background:#ff4d1c;color:#fff;box-shadow:0 4px 0 #141210,0 0 18px rgba(255,77,28,.65)}
+.diffrow small{display:block;font-size:11px;font-weight:700;opacity:.85}
+.groupLabel{font-weight:900;letter-spacing:.25em;font-size:13px;color:#8a7a5c;margin:8px 0 6px}
+.levelrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.levelbtn{font:inherit;text-align:left;border:3px solid #141210;background:rgba(255,253,246,.94);border-radius:14px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 #141210;font-weight:900;font-size:17px;line-height:1.25}
+.levelbtn small{display:block;font-family:Anton,sans-serif;font-size:12px;letter-spacing:.14em;color:#ff4d1c}
+.levelbtn:active,.diffrow button:active,.bigbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #141210}
+.homefoot{margin-top:12px;font-size:13px;font-weight:700;color:#6b5f4c}
+.bigword{font-family:Anton,"Arial Black",sans-serif;font-size:clamp(44px,13vw,96px);line-height:1;text-shadow:5px 5px 0 rgba(255,77,28,.85);animation:bigin .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bigin{from{transform:scale(.4);opacity:0}}
+.resultbox{font-size:19px;font-weight:900;line-height:1.7;margin:14px 0}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bigbtn.primary{background:#ff4d1c;color:#fff}
+#keyboard{height:40dvh;min-height:210px;background:linear-gradient(#2a2724,#100f0e);padding:12px 8px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;perspective:700px;z-index:5}
+.krow{flex:1;display:flex;gap:7px;justify-content:center}
+.key{position:relative;flex:1;max-width:96px;border:none;border-radius:12px;background:linear-gradient(#4a463f,#262320);color:#fff;font-family:Anton,"Arial Black",sans-serif;font-size:clamp(19px,5.4vw,32px);cursor:pointer;box-shadow:0 6px 0 #000,inset 0 1px 0 rgba(255,255,255,.35);transform:rotateX(8deg);overflow:hidden}
+.key:active,.key.hit{transform:rotateX(8deg) translateY(4px);box-shadow:0 2px 0 #000}
+.key.next{background:linear-gradient(#ff7a45,#ff4d1c);box-shadow:0 6px 0 #8f2404,0 0 22px rgba(255,77,28,.9)}
+.key .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%);animation:ripple .5s ease-out forwards;pointer-events:none}
+@keyframes ripple{from{width:8px;height:8px;opacity:.9}to{width:170px;height:170px;opacity:0}}
+@media (max-height:640px){#keyboard{height:38dvh;min-height:180px}.homefoot{display:none}}
+@media (prefers-reduced-motion:reduce){#ground,.float-letter{animation:none}.bigword{animation:none}#stage.shake{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ground"></div><div id="horizon"></div><div id="floaters"></div>
+  <div id="danger"></div><div id="edgepulse"></div>
+  <div id="hud" class="hidden">
+    <div class="box"><div id="levelName"></div><div id="hearts"></div><div id="progress"></div></div>
+    <div class="box" id="hudRight"><div id="combo">x0</div><div id="score">00000</div><div id="diffLabel"></div></div>
+  </div>
+  <div id="speakBtns"><button id="speakBtn" type="button">🔊 重聽</button><button id="slowBtn" type="button">🐢 慢慢唸</button></div>
+  <div class="wordwrap hidden" id="nextWord"><div class="hint"></div><div class="word"></div></div>
+  <div class="wordwrap hidden" id="curWord"><div class="hint"></div><div class="word"></div></div>
+  <div id="wrongX">✕</div>
+  <canvas id="fx"></canvas>
+
+  <div class="overlay" id="home">
+    <h1 class="title">TYPE THE WORDS</h1>
+    <div class="subtitle">點一關，馬上開始！二到六年級都能玩：聽發音、看中文打單字</div>
+    <div class="diffrow" id="diffRow"></div>
+    <div class="groupLabel">低年級 GRADES 2–3</div>
+    <div class="levelrow" id="lowRow"></div>
+    <div class="groupLabel">高年級 GRADES 5–6</div>
+    <div class="levelrow" id="highRow"></div>
+    <div class="homefoot">每一關 10 個單字・高年級從 30 字隨機抽 10 字・速度慢慢變快・打完自動下一關</div>
+  </div>
+
+  <div class="overlay hidden" id="banner"><div class="bigword" id="bannerText">LEVEL CLEAR!</div><div class="subtitle" id="bannerSub"></div></div>
+
+  <div class="overlay hidden" id="endScreen">
+    <div class="bigword" id="endTitle">GAME OVER</div>
+    <div class="resultbox" id="endStats"></div>
+    <div class="btnrow"><button class="bigbtn primary" id="againBtn" type="button">AGAIN 再玩一次</button><button class="bigbtn" id="homeBtn" type="button">回首頁</button></div>
+  </div>
+</div>
+<div id="keyboard"></div>
+
+<script>
+"use strict";
+const W=(w,zh,e)=>({w,zh,e});
+const LEVELS=[
+ {id:"01",zh:"顏色",en:"COLORS",group:"low",pool:[W("red","紅色","🔴"),W("blue","藍色","🔵"),W("green","綠色","🟢"),W("yellow","黃色","🟡"),W("pink","粉紅色","🩷"),W("black","黑色","⚫"),W("white","白色","⚪"),W("orange","橘色","🟠"),W("purple","紫色","🟣"),W("brown","棕色","🟤")]},
+ {id:"02",zh:"動物",en:"ANIMALS",group:"low",pool:[W("cat","貓","🐱"),W("dog","狗","🐶"),W("pig","豬","🐷"),W("cow","牛","🐮"),W("fish","魚","🐟"),W("bird","鳥","🐦"),W("duck","鴨子","🦆"),W("bear","熊","🐻"),W("frog","青蛙","🐸"),W("lion","獅子","🦁")]},
+ {id:"03",zh:"數字",en:"NUMBERS",group:"low",pool:[W("one","一","1️⃣"),W("two","二","2️⃣"),W("three","三","3️⃣"),W("four","四","4️⃣"),W("five","五","5️⃣"),W("six","六","6️⃣"),W("seven","七","7️⃣"),W("eight","八","8️⃣"),W("nine","九","9️⃣"),W("ten","十","🔟")]},
+ {id:"04",zh:"五年級",en:"GRADE 5",group:"high",pool:[
+  W("breakfast","早餐","🍳"),W("lunch","午餐","🍱"),W("dinner","晚餐","🍽️"),W("hungry","肚子餓","😋"),W("thirsty","口渴","🥤"),W("delicious","美味的","😍"),W("weather","天氣","🌤️"),W("sunny","晴朗的","☀️"),W("rainy","下雨的","🌧️"),W("cloudy","多雲的","☁️"),W("windy","有風的","💨"),W("Monday","星期一","📅"),W("Tuesday","星期二","📅"),W("Wednesday","星期三","📅"),W("Thursday","星期四","📅"),W("Friday","星期五","📅"),W("Saturday","星期六","📅"),W("Sunday","星期日","📅"),W("January","一月","🗓️"),W("February","二月","🗓️"),W("March","三月","🗓️"),W("April","四月","🗓️"),W("May","五月","🗓️"),W("June","六月","🗓️"),W("English","英文","🔤"),W("science","自然科學","🔬"),W("music","音樂","🎵"),W("art","美術","🎨"),W("subject","科目","📚"),W("favorite","最喜歡的","⭐")]},
+ {id:"05",zh:"六年級",en:"GRADE 6",group:"high",pool:[
+  W("hospital","醫院","🏥"),W("bookstore","書店","📚"),W("supermarket","超市","🛒"),W("restaurant","餐廳","🍴"),W("library","圖書館","📖"),W("station","車站","🚉"),W("airport","機場","✈️"),W("doctor","醫生","🧑‍⚕️"),W("nurse","護理師","👩‍⚕️"),W("teacher","老師","🧑‍🏫"),W("farmer","農夫","🧑‍🌾"),W("driver","司機","🚗"),W("cook","廚師","🧑‍🍳"),W("singer","歌手","🎤"),W("baseball","棒球","⚾"),W("basketball","籃球","🏀"),W("soccer","足球","⚽"),W("swimming","游泳","🏊"),W("fishing","釣魚","🎣"),W("camping","露營","🏕️"),W("headache","頭痛","🤕"),W("fever","發燒","🤒"),W("medicine","藥","💊"),W("healthy","健康的","🥗"),W("exercise","運動","🏃"),W("vacation","假期","🏖️"),W("travel","旅行","🧳"),W("country","國家","🌍"),W("village","村莊","🏡"),W("mountain","山","⛰️")]}
+];
+const DIFFS={
+ easy:{zh:"簡單",en:"EASY",note:"超慢・慢慢加速",start:12.0,end:8.5,levelStep:0.5,extra:0.5},
+ normal:{zh:"普通",en:"NORMAL",note:"原作速度",start:6.5,end:4.8,levelStep:0.3,extra:0.35},
+ hard:{zh:"挑戰",en:"HARD",note:"快一點",start:5.0,end:3.6,levelStep:0.3,extra:0.35}
+};
+const $=id=>document.getElementById(id);
+const stage=$("stage"),canvas=$("fx"),ctx=canvas.getContext("2d");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let diff="normal",state="home",sequence=[],seqPos=0,levelIdx=0,queue=[],cur=null,typed=0,completed=0,started=0,hearts=3;
+let score=0,levelStartScore=0,combo=0,bestCombo=0,rightKeys=0,wrongKeys=0,wordStart=0,wordDur=6000,particles=[],lastOrder={};
+
+// floating background letters
+(function(){const box=$("floaters"),letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+ for(let i=0;i<14;i++){const s=document.createElement("span");s.className="float-letter";s.textContent=letters[Math.floor(Math.random()*26)];
+  s.style.left=(Math.random()*94)+"%";s.style.top=(Math.random()*55)+"%";s.style.fontSize=(34+Math.random()*70)+"px";
+  s.style.animationDuration=(5+Math.random()*6)+"s";s.style.animationDirection=i%2?"alternate-reverse":"alternate";box.appendChild(s);}})();
+
+// home buttons
+Object.entries(DIFFS).forEach(([key,d])=>{const b=document.createElement("button");b.type="button";b.dataset.diff=key;
+ b.innerHTML=d.zh+" "+d.en+"<small>"+d.note+"</small>";if(key===diff)b.classList.add("sel");
+ b.onclick=()=>{diff=key;document.querySelectorAll("#diffRow button").forEach(x=>x.classList.toggle("sel",x.dataset.diff===key));};
+ $("diffRow").appendChild(b);});
+LEVELS.forEach((lv,i)=>{const b=document.createElement("button");b.type="button";b.className="levelbtn";
+ b.innerHTML=lv.id+" "+lv.zh+"<small>"+lv.en+"</small>";b.onclick=()=>startRun(i);
+ $(lv.group==="low"?"lowRow":"highRow").appendChild(b);});
+
+// keyboard
+const keyEls={};
+["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"].forEach(row=>{const r=document.createElement("div");r.className="krow";
+ [...row].forEach(ch=>{const k=document.createElement("button");k.type="button";k.className="key";k.textContent=ch;
+  k.addEventListener("pointerdown",e=>{e.preventDefault();press(ch,k);});keyEls[ch]=k;r.appendChild(k);});
+ $("keyboard").appendChild(r);});
+addEventListener("keydown",e=>{if(/^[a-zA-Z]$/.test(e.key))press(e.key.toUpperCase(),keyEls[e.key.toUpperCase()]);});
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function drawWords(lv){let words;
+ if(lv.group==="high"){words=shuffle(lv.pool).slice(0,10);}
+ else{do{words=shuffle(lv.pool);}while(lastOrder[lv.id]===words.map(x=>x.w).join(","));}
+ lastOrder[lv.id]=words.map(x=>x.w).join(",");return words;}
+function speak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=slow?0.5:0.82;
+ const v=speechSynthesis.getVoices().find(v=>/^en[-_]/i.test(v.lang));if(v)u.voice=v;
+ speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+$("speakBtn").onclick=()=>{if(cur)speak(cur.w,false);};
+$("slowBtn").onclick=()=>{if(cur)speak(cur.w,true);};
+
+function startRun(idx){score=0;combo=0;bestCombo=0;rightKeys=0;wrongKeys=0;
+ sequence=idx<=2?[0,1,2].slice(idx):idx===3?[3,4]:[4];seqPos=0;startLevel();}
+function startLevel(){levelIdx=sequence[seqPos];const lv=LEVELS[levelIdx];
+ levelStartScore=score;queue=drawWords(lv);completed=0;started=0;hearts=3;combo=0;state="playing";
+ $("home").classList.add("hidden");$("endScreen").classList.add("hidden");$("banner").classList.add("hidden");
+ $("hud").classList.remove("hidden");$("speakBtns").style.display="flex";
+ $("levelName").textContent=lv.id+" "+lv.zh+" "+lv.en;
+ $("diffLabel").textContent=DIFFS[diff].zh+" "+DIFFS[diff].en;
+ buildProgress();updateHud();nextWord();}
+function buildProgress(){$("progress").innerHTML="";for(let i=0;i<10;i++){const s=document.createElement("i");if(i<completed)s.className="on";$("progress").appendChild(s);}}
+function updateHud(){$("hearts").innerHTML=[0,1,2].map(i=>'<span class="'+(i<hearts?"":"lost")+'">❤️</span>').join("");
+ $("combo").textContent="x"+combo;$("score").textContent=String(score).padStart(5,"0");}
+function durationFor(word){const d=DIFFS[diff],t=Math.min(started,9)/9;
+ const base=(d.start-d.levelStep*seqPos)+((d.end-d.levelStep*seqPos)-(d.start-d.levelStep*seqPos))*t;
+ return Math.max(2.6,base+Math.max(0,word.w.length-4)*d.extra)*1000;}
+function fontSize(word,scale){const base=Math.min(stage.clientWidth*0.92/(word.w.length*0.62),120);return Math.max(26,base)*scale;}
+function renderWord(el,word,typedCount,scale){el.querySelector(".hint").textContent=word.e+" "+word.zh;
+ const wEl=el.querySelector(".word");wEl.style.fontSize=fontSize(word,scale)+"px";
+ wEl.innerHTML=[...word.w.toUpperCase()].map((c,i)=>'<span class="'+(i<typedCount?"done":i===typedCount?"cur":"")+'">'+c+"</span>").join("");}
+function nextWord(){if(completed>=10){levelClear();return;}
+ cur=queue.shift();typed=0;wordDur=durationFor(cur);started++;wordStart=performance.now();state="playing";
+ $("curWord").classList.remove("hidden");renderWord($("curWord"),cur,0,1);
+ if(queue.length){$("nextWord").classList.remove("hidden");renderWord($("nextWord"),queue[0],0,0.55);}
+ else $("nextWord").classList.add("hidden");
+ highlightKey();speak(cur.w,false);}
+function highlightKey(){Object.values(keyEls).forEach(k=>k.classList.remove("next"));
+ if(state==="playing"&&cur&&typed<cur.w.length){const k=keyEls[cur.w[typed].toUpperCase()];if(k)k.classList.add("next");}}
+function press(ch,keyEl){if(state!=="playing"||!cur)return;
+ if(keyEl){keyEl.classList.add("hit");setTimeout(()=>keyEl.classList.remove("hit"),110);
+  const r=document.createElement("span");r.className="ripple";r.style.left="50%";r.style.top="50%";keyEl.appendChild(r);setTimeout(()=>r.remove(),520);}
+ const expect=cur.w[typed].toUpperCase();
+ if(ch===expect){typed++;rightKeys++;combo++;bestCombo=Math.max(bestCombo,combo);score+=10;
+  const p=wordCenter();burst(p.x,p.y,10);
+  if(combo%10===0){const e=$("edgepulse");e.classList.remove("go");void e.offsetWidth;e.classList.add("go");
+   const c=$("combo");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");}
+  renderWord($("curWord"),cur,typed,1);updateHud();
+  if(typed>=cur.w.length)completeWord();else highlightKey();
+ }else{wrongKeys++;combo=0;updateHud();const x=$("wrongX");x.style.display="flex";setTimeout(()=>x.style.display="none",260);}}
+function wordCenter(){const r=$("curWord").getBoundingClientRect(),s=stage.getBoundingClientRect();
+ return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2};}
+function completeWord(){state="between";const bonus=50+cur.w.length*10;score+=bonus;completed++;
+ const p=wordCenter();burst(p.x,p.y,reduced?14:46);
+ const pop=document.createElement("div");pop.className="scorepop";pop.textContent="+"+bonus;
+ pop.style.left=p.x+"px";pop.style.top=p.y+"px";stage.appendChild(pop);setTimeout(()=>pop.remove(),920);
+ buildProgress();updateHud();highlightKey();setTimeout(nextWord,280);}
+function landWord(){state="between";hearts--;combo=0;updateHud();highlightKey();
+ const p=wordCenter();const sh=document.createElement("div");sh.className="shock";
+ sh.style.left=p.x+"px";sh.style.top=(stage.clientHeight*0.82)+"px";stage.appendChild(sh);setTimeout(()=>sh.remove(),580);
+ if(!reduced){stage.classList.remove("shake");void stage.offsetWidth;stage.classList.add("shake");}
+ burst(p.x,stage.clientHeight*0.82,22);
+ if(hearts<=0){setTimeout(()=>endScreen(false),650);return;}
+ queue.push(cur);setTimeout(nextWord,420);}
+function levelClear(){state="banner";$("curWord").classList.add("hidden");$("nextWord").classList.add("hidden");
+ $("danger").style.opacity=0;confetti();
+ const last=seqPos>=sequence.length-1;
+ $("bannerText").textContent="LEVEL CLEAR!";
+ $("bannerSub").textContent=last?"全部完成！":"下一關："+LEVELS[sequence[seqPos+1]].zh;
+ $("banner").classList.remove("hidden");
+ setTimeout(()=>{if(last)endScreen(true);else{seqPos++;startLevel();}},2000);}
+function endScreen(won){state="end";$("banner").classList.add("hidden");
+ $("curWord").classList.add("hidden");$("nextWord").classList.add("hidden");
+ $("speakBtns").style.display="none";$("danger").style.opacity=0;highlightKey();
+ const total=rightKeys+wrongKeys,acc=total?Math.round(rightKeys/total*100):100;
+ $("endTitle").textContent=won?"YOU WIN!":"GAME OVER";
+ $("endStats").innerHTML="分數 "+score+"<br>最佳連擊 x"+bestCombo+"<br>正確率 "+acc+"%<br>難易度："+DIFFS[diff].zh+" "+DIFFS[diff].en;
+ $("againBtn").textContent=won?"AGAIN 再玩一次":"AGAIN 重玩本關";
+ $("endScreen").classList.remove("hidden");if(won)confetti();}
+$("againBtn").onclick=()=>{if($("endTitle").textContent==="YOU WIN!")startRun(sequence[0]);else{score=levelStartScore;combo=0;startLevel();}};
+$("homeBtn").onclick=()=>{state="home";$("endScreen").classList.add("hidden");$("hud").classList.add("hidden");
+ $("speakBtns").style.display="none";$("home").classList.remove("hidden");};
+
+// particles
+function resize(){canvas.width=stage.clientWidth;canvas.height=stage.clientHeight;}
+addEventListener("resize",resize);resize();
+function burst(x,y,n){const colors=["#ff4d1c","#ffb03a","#141210","#ffd23f"];
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*5;
+  particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:1,size:2+Math.random()*5,color:colors[i%colors.length]});}}
+function confetti(){if(reduced)return;const colors=["#ff4d1c","#ffb03a","#ffd23f","#3ecf6e","#3a9bff"];
+ for(let i=0;i<110;i++)particles.push({x:Math.random()*canvas.width,y:-20-Math.random()*120,
+  vx:(Math.random()-0.5)*2,vy:2+Math.random()*3,life:1.6,size:3+Math.random()*6,color:colors[i%colors.length],grav:0.03});}
+
+function frame(now){requestAnimationFrame(frame);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ particles=particles.filter(p=>p.life>0);
+ particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.grav!==undefined?p.grav:0.16;p.life-=0.016;
+  ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);});
+ ctx.globalAlpha=1;
+ if(state!=="playing"||!cur)return;
+ const p=Math.min(1,(now-wordStart)/wordDur),H=stage.clientHeight;
+ const top=16+p*58,scale=0.45+p*0.62;
+ const cw=$("curWord");cw.style.top=top+"%";cw.style.transform="translate(-50%,-50%) scale("+scale+")";
+ cw.style.filter="drop-shadow(0 "+(p*16)+"px "+(p*10)+"px rgba(20,18,16,.28))";
+ const nw=$("nextWord");nw.style.top=Math.max(9,top-17)+"%";nw.style.transform="translate(-50%,-50%) scale("+(scale*0.6)+")";
+ $("danger").style.opacity=p>0.62?((p-0.62)/0.38*0.9):0;
+ if(p>=1)landWord();}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
