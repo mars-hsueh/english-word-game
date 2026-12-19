@@ -41,6 +41,8 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 #progress{display:flex;gap:4px;margin-top:4px}
 #progress i{width:16px;height:9px;border:2px solid #141210;display:block}
 #progress i.on{background:#ff4d1c;border-color:#ff4d1c}
+#progress.many{gap:2px}
+#progress.many i{width:7px;height:8px;border-width:1.5px}
 #hudRight{text-align:right}
 #combo{font-family:Anton,"Arial Black",sans-serif;font-size:26px;line-height:1}
 #combo.pop{animation:pop .3s}
@@ -131,7 +133,7 @@ body.home #keyboard{height:20dvh;min-height:130px}
     <div class="levelrow" id="lowRow"></div>
     <div class="groupLabel">高年級 GRADES 5–6</div>
     <div class="levelrow" id="highRow"></div>
-    <div class="homefoot">共 5 關・高年級每關從 100 字隨機抽 10 字・速度慢慢變快・打完自動下一關</div>
+    <div class="homefoot">共 5 關・高年級每關從 100 字隨機抽 20 字・速度慢慢變快・打完自動下一關</div>
     <button id="shareBtn" type="button">🔗 分享給朋友</button>
   </div>
 
@@ -199,7 +201,7 @@ const DIFFS={
 const $=id=>document.getElementById(id);
 const stage=$("stage"),canvas=$("fx"),ctx=canvas.getContext("2d");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let diff="normal",state="home",sequence=[],seqPos=0,levelIdx=0,queue=[],cur=null,typed=0,completed=0,started=0,hearts=3;
+let diff="normal",state="home",sequence=[],seqPos=0,levelIdx=0,queue=[],cur=null,typed=0,completed=0,started=0,hearts=3,levelTotal=10;
 let score=0,levelStartScore=0,combo=0,bestCombo=0,rightKeys=0,wrongKeys=0,wordStart=0,wordDur=6000,particles=[],lastOrder={},timers=[];
 function later(fn,ms){timers.push(setTimeout(fn,ms));}
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
@@ -228,9 +230,9 @@ const keyEls={};
 addEventListener("keydown",e=>{if(/^[a-zA-Z]$/.test(e.key))press(e.key.toUpperCase(),keyEls[e.key.toUpperCase()]);});
 
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function drawWords(lv){let words;
- if(lv.pool.length>10){words=shuffle(lv.pool).slice(0,10);}
- else{do{words=shuffle(lv.pool);}while(lastOrder[lv.id]===words.map(x=>x.w).join(","));}
+function countFor(lv){return lv.group==="high"?20:10;}
+function drawWords(lv){let words;const n=countFor(lv);
+ do{words=shuffle(lv.pool).slice(0,n);}while(lastOrder[lv.id]===words.map(x=>x.w).join(","));
  lastOrder[lv.id]=words.map(x=>x.w).join(",");return words;}
 function speak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=slow?0.5:0.82;
  const v=speechSynthesis.getVoices().find(v=>/^en[-_]/i.test(v.lang));if(v)u.voice=v;
@@ -241,23 +243,23 @@ $("slowBtn").onclick=()=>{if(cur)speak(cur.w,true);};
 function startRun(idx){score=0;combo=0;bestCombo=0;rightKeys=0;wrongKeys=0;
  sequence=idx<=2?[0,1,2].slice(idx):idx===3?[3,4]:[4];seqPos=0;startLevel();}
 function startLevel(){levelIdx=sequence[seqPos];const lv=LEVELS[levelIdx];
- levelStartScore=score;document.body.classList.remove("home");queue=drawWords(lv);completed=0;started=0;hearts=3;combo=0;state="playing";
+ levelStartScore=score;document.body.classList.remove("home");levelTotal=countFor(lv);queue=drawWords(lv);completed=0;started=0;hearts=3;combo=0;state="playing";
  $("home").classList.add("hidden");$("endScreen").classList.add("hidden");$("banner").classList.add("hidden");
  $("hud").classList.remove("hidden");$("speakBtns").style.display="flex";
  $("levelName").textContent=lv.id+" "+lv.zh+" "+lv.en;
  $("diffLabel").textContent=DIFFS[diff].zh+" "+DIFFS[diff].en;
  buildProgress();updateHud();nextWord();}
-function buildProgress(){$("progress").innerHTML="";for(let i=0;i<10;i++){const s=document.createElement("i");if(i<completed)s.className="on";$("progress").appendChild(s);}}
+function buildProgress(){const pr=$("progress");pr.innerHTML="";pr.classList.toggle("many",levelTotal>10);for(let i=0;i<levelTotal;i++){const s=document.createElement("i");if(i<completed)s.className="on";pr.appendChild(s);}}
 function updateHud(){$("hearts").innerHTML=[0,1,2].map(i=>'<span class="'+(i<hearts?"":"lost")+'">❤️</span>').join("");
  $("combo").textContent="x"+combo;$("score").textContent=String(score).padStart(5,"0");}
-function durationFor(word){const d=DIFFS[diff],t=Math.min(started,9)/9;
+function durationFor(word){const d=DIFFS[diff],t=Math.min(started,levelTotal-1)/(levelTotal-1);
  const base=(d.start-d.levelStep*seqPos)+((d.end-d.levelStep*seqPos)-(d.start-d.levelStep*seqPos))*t;
  return Math.max(2.6,base+Math.max(0,word.w.length-4)*d.extra)*1000;}
 function fontSize(word,scale){const base=Math.min(stage.clientWidth*0.92/(word.w.length*0.62),120);return Math.max(26,base)*scale;}
 function renderWord(el,word,typedCount,scale){el.querySelector(".hint").textContent=word.e+" "+word.zh;
  const wEl=el.querySelector(".word");wEl.style.fontSize=fontSize(word,scale)+"px";
  wEl.innerHTML=[...word.w.toUpperCase()].map((c,i)=>'<span class="'+(i<typedCount?"done":i===typedCount?"cur":"")+'">'+c+"</span>").join("");}
-function nextWord(){if(completed>=10){levelClear();return;}
+function nextWord(){if(completed>=levelTotal){levelClear();return;}
  cur=queue.shift();typed=0;wordDur=durationFor(cur);started++;wordStart=performance.now();state="playing";
  $("curWord").classList.remove("hidden");renderWord($("curWord"),cur,0,1);
  if(queue.length){$("nextWord").classList.remove("hidden");renderWord($("nextWord"),queue[0],0,0.55);}
